@@ -136,6 +136,26 @@ class ContentNegotiationManagerFactoryBeanTests {
 				.isEqualTo(Collections.singletonList(MediaType.IMAGE_GIF));
 	}
 
+	@Test
+	@SuppressWarnings("deprecation")
+	void favorPathDoesNotAddMappingForResolvedExtensions() throws Exception {
+		this.factoryBean.setFavorPathExtension(true);
+		this.factoryBean.addMediaType("bar", new MediaType("application", "bar"));
+		this.factoryBean.afterPropertiesSet();
+		ContentNegotiationManager manager = this.factoryBean.getObject();
+
+		this.servletRequest.setRequestURI("/flower.foo");
+		assertThat(manager.resolveMediaTypes(this.webRequest))
+				.isEqualTo(Collections.singletonList(new MediaType("application", "foo")));
+
+		this.servletRequest.setRequestURI("/flower.gif");
+		assertThat(manager.resolveMediaTypes(this.webRequest))
+				.isEqualTo(Collections.singletonList(MediaType.IMAGE_GIF));
+
+		assertThat(manager.getMediaTypeMappings()).containsOnlyKeys("bar");
+		assertThat(manager.getAllFileExtensions()).containsExactly("bar");
+	}
+
 	@Test // SPR-10170
 	@SuppressWarnings("deprecation")
 	void favorPathWithIgnoreUnknownPathExtensionTurnedOff() {
